@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finos Lesepass</title>
+<meta name="theme-color" content="#1f5c46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fino">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#fbf7f0;--card:#fff;--tx:#1f3a2f;--mut:#6a786f;--ac:#1f5c46;--ac2:#e4efe3;--bd:#e4e0d4;--ok:#1f5c46;--hero:#e4efe3;--pc:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#16201b;--card:#1f2c25;--tx:#eaf2ec;--mut:#9db0a4;--ac:#4fae86;--ac2:#27382f;--bd:#33463c;--ok:#6cc9a0;--hero:#22352b;--pc:#10261c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;padding-bottom:20px}
+@media (min-width:768px){body{padding-bottom:88px}}
+main{max-width:760px;margin:0 auto;padding:14px}
+h2,h3{font-size:16px;margin:0 0 8px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand h1{font-size:22px;margin:0;color:var(--ac)}
+.logo{width:48px;height:48px;border-radius:14px;background:#1f5c46;color:#fff;font-weight:800;font-size:28px;display:grid;place-items:center;position:relative}
+.logo::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e8a355}
+.pick label{display:block;font-weight:700;margin-bottom:4px;font-size:14px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--hero);border:1px solid var(--bd);border-radius:20px;padding:16px 18px;margin:14px 0}
+.eyebrow{font-size:12px;letter-spacing:.1em;color:var(--mut);font-weight:700}.hero h2{font-size:24px;margin:4px 0 6px;line-height:1.15}.hero p{margin:0}
+.heropts{text-align:center;border-left:1px solid var(--bd);padding-left:18px;min-width:96px}.big{font-size:42px;font-weight:800;color:var(--ac);line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile,.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:0}.card{padding:14px;margin:12px 0}
+.tv{font-size:24px;font-weight:800;color:var(--ac);margin:2px 0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
+button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:var(--pc);font-weight:600}button.on{background:var(--ac2);border-color:var(--ac)}button:disabled{opacity:.45;cursor:default}
+input,textarea,select.w{width:100%}.mut{color:var(--mut);font-size:14px}
+ul{list-style:none;margin:0;padding:0}li,.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd)}li:last-child,.li:last-child{border:0}
+.pos{color:var(--ok);font-weight:600}
+.bar{height:10px;background:var(--ac2);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border:2px solid transparent;border-radius:14px}
+.day small{color:var(--mut)}.day b{font-size:13px}.day i{font-style:normal;font-size:12px;color:var(--mut)}.day.td{border-color:#e8a355}.day.on{background:var(--ac);color:var(--pc)}.day.on small,.day.on i{color:var(--pc)}
+.wkn{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.task{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-left:7px solid var(--c);border-radius:16px;padding:10px 12px;margin:8px 0}
+.task .ic{width:38px;height:38px;border-radius:12px;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}.task .tx{flex:1;min-width:0}.task b{display:block}.task small{color:var(--mut)}
+.task.ok{background:var(--ac2)}.task.ok b{text-decoration:line-through;color:var(--mut)}.task.no{opacity:.5}
+.task input{width:74px}.task .go{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media (min-width:640px){.grid2{grid-template-columns:repeat(3,1fr)}}
+.rw{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}.rw .re{font-size:34px}
+.balbox{text-align:center}.balbox .big{font-size:50px}
+.rule{background:var(--ac2);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal div{min-height:54px;border:1px solid var(--bd);border-radius:10px;padding:3px 4px;font-size:12px;background:var(--card)}
+.cal .h{min-height:0;border:0;background:none;text-align:center;color:var(--mut)}.cal .td{border:2px solid #e8a355}.cal .has{background:var(--ac2)}.cal b{display:block;color:var(--ac);font-size:13px}
+.sbar{display:flex;align-items:flex-end;gap:6px;height:110px}.sbar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mut)}.sbar i{display:block;width:100%;background:var(--ac);border-radius:6px 6px 0 0;min-height:3px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:14px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px}
+.pet{text-align:center}.p3d{width:100%;max-width:420px;height:270px;margin:0 auto;border-radius:20px;background:radial-gradient(ellipse at 50% 70%,var(--ac2),transparent 75%)}.p3d svg{width:100%;height:100%}
+ .shop-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 12px}.shop-tabs button{flex:1;min-width:110px}.gift-note{font-size:12px;color:var(--mut);line-height:1.35}.gift-status{font-size:12px;font-weight:700;padding:5px 9px;border-radius:9px;background:var(--ac2)}.rank-prize{background:var(--ac2);padding:12px;border-radius:14px;margin:9px 0}.owned-pet{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px auto}.pending-card{border-left:5px solid #e8a355;padding:12px;border-radius:12px;background:var(--ac2);margin:8px 0} .pb{display:grid;grid-template-columns:70px 1fr 44px;gap:8px;align-items:center;text-align:left;font-size:14px}
+/* Mobile: accessible six-item navigation above the content, away from the Netlify badge. */
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 12px;position:relative;z-index:5}
+nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:72px;padding:10px 4px;border:1px solid var(--bd);border-radius:14px;background:var(--card);font-size:13px;font-weight:600;color:var(--mut);box-shadow:0 2px 5px rgba(0,0,0,.025)}
+nav button b{display:block;font-size:23px;line-height:1.2}nav button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:800}
+nav button:focus-visible{outline:3px solid #e8a355;outline-offset:2px}
+/* Larger screens keep the familiar bottom navigation. */
+@media (min-width:768px){nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:0;margin:0;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}nav button{flex:1;min-height:0;border:0;border-radius:0;background:none;box-shadow:none;padding:8px 0 6px;font-size:11px}nav button b{font-size:20px}nav button.on{background:var(--ac2)}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1f3a2f;color:#fff;border-radius:20px;padding:8px 16px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+
+.cloud-preview-note{background:var(--card);border:1px dashed var(--bd);padding:10px 12px;border-radius:12px;font-size:13px;margin:10px 0}.cloud-status{max-width:760px;margin:12px auto;background:#fff2cf;border:1px solid #dfb879;border-radius:12px;padding:12px 14px;font-size:14px}
+.cloud-status.ok{background:var(--ac2);border-color:var(--ac)}
+.cloud-status.bad{background:#ffdfd7;border-color:#c9534d;color:#782b27}
+@media (max-width:639px){body{padding-bottom:20px}main{padding-top:12px}nav#nav{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:760px;margin:10px auto 0;padding:0 14px;border:0;background:transparent}nav#nav button{font-size:13px;border:1px solid var(--bd);border-radius:13px;background:var(--card);padding:11px 3px}nav#nav button.on{background:var(--ac2);border-color:var(--ac)}nav#nav button b{font-size:21px}} 
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="brand"><div class="logo">F</div><div><h1>Finos Lesepass</h1><div class="mut" id="sub"></div></div></div>
+ <div class="pick"><label for="kidsel" id="lab"></label><div class="row"><select id="kidsel"></select><select id="lang" aria-label="Sprache / 语言"><option value="de">Deutsch</option><option value="zh">中文</option></select></div></div>
+</header>
+<nav id="nav" aria-label="Hauptnavigation"></nav>
+<section class="hero"><div><div class="eyebrow">UNSER LESECLUB</div><h2 id="heroname"></h2><p class="mut" id="admin"></p></div><div class="heropts"><div class="big" id="herop">0</div><div class="mut" id="avail"></div></div></section>
+<div id="cloud-status" role="status" class="cloud-status">☁️ Cloud verbinden / 正在连接云端……</div>
+ <div class="cloud-preview-note">🧪 <b>独立测试 / Cloud-Test:</b> 阅读打卡、兑换、实物申请和 Fino 宠物都连接云端；仍属测试，尚未完成安全审查，请勿分享给孩子。 / <b>Cloudtest: Lesen, Belohnungen, Geschenkanfragen und Fino. Noch nicht für Kinder freigeben.</b></div>
+ <div style="font-size:12px;color:var(--mut);text-align:right;padding:0 4px 5px" id="fino-build">TEST · GitHub Pages + Supabase · 26.11.2026</div>
+<div id="view"></div>
+</main>
+<div id="toast"></div>
+<script>
+const TITLES=["Darf man Wildtiere im Zoo halten?", "Wie hat sich unsere Sprache entwickelt?", "Warum hat Brueghel Wimmelbilder gemalt?", "Was ist eigentlich Demokratie?", "Was sind eigentlich Politikerinnen und Politiker?", "Wie wird eine Bürgermeisterin oder ein Bürgermeister gewählt?", "Wie können Kinder mitbestimmen?", "Welche Rechte haben Kinder?", "Warum sollte man Fair-Trade-Schokolade kaufen?", "Wie viel Kleidung brauchst du wirklich?", "Welche Aufgaben hat unser Blut?", "Wie können wir Gerüche aufnehmen?", "Wie kann man durch Zeichen sprechen?", "Wieso weinen wir?", "Warum können Katzen nachts jagen?", "Wie unterhalten sich Delfine unter Wasser?", "Wie verändert sich ein See im Laufe des Jahres?", "Warum schwimmen Schiffe auf dem Wasser?", "Wozu brauchen wir Modelle in den Naturwissenschaften?", "Warum kann Strom gefährlich sein?", "Was passiert, wenn der Strom ausfällt?", "Kann man Papier in eine Flamme halten, ohne dass es brennt?", "Woher kommt das Wasser, wenn es regnet?", "Wie hat sich die Toilette entwickelt?", "Wie lässt sich aus Meerwasser Salz gewinnen?", "Wie haben sich die Olympischen Spiele entwickelt?", "Warum besteht eine Wüste aus Sand?", "Wo sprechen Menschen in Europa Deutsch?", "Warum ist der Mars rot?", "Warum können Menschen nicht auf dem Mond leben?", "Wie entstehen Städte?", "Wie lebt man in einer Megastadt?", "Wie veränderte Johannes Gutenbergs Erfindung die Welt?", "Wozu braucht man Zahnräder?", "Warum ist die Golden Gate Bridge eine besondere Brücke?", "Wie rechneten die alten Römer?", "Wie viele Möglichkeiten gibt es für ein Eis in der Tüte?"];
+const AVG='<defs><radialGradient id="gP" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffbad3"/></radialGradient><radialGradient id="gF" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffdfb"/><stop offset="1" stop-color="#ffe3ea"/></radialGradient><radialGradient id="gD" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#8a63c9"/><stop offset="1" stop-color="#2c1a4d"/></radialGradient><radialGradient id="gO" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#e8731a"/></radialGradient><radialGradient id="gB" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#c99567"/><stop offset="1" stop-color="#8a5a35"/></radialGradient></defs>';
+const EY=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="5.2" fill="#2d1e2f"/><circle cx="'+(x-1.7)+'" cy="'+(y-2)+'" r="1.8" fill="#fff"/>';
+const BL='<ellipse cx="29" cy="71" rx="6" ry="3.5" fill="#ff9ec1" opacity=".6"/><ellipse cx="71" cy="71" rx="6" ry="3.5" fill="#ff9ec1" opacity=".6"/>';
+const SM='<path d="M45 74q5 5 10 0" stroke="#7a4a5a" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+const HL='<ellipse cx="38" cy="42" rx="11" ry="5" fill="#fff" opacity=".45"/>';
+const AV={
+ bunny:'<svg viewBox="0 0 100 100">'+AVG+'<ellipse cx="33" cy="24" rx="11" ry="22" fill="url(#gP)" transform="rotate(-10 33 24)"/><ellipse cx="67" cy="24" rx="11" ry="22" fill="url(#gP)" transform="rotate(10 67 24)"/><ellipse cx="33" cy="26" rx="5" ry="13" fill="#ff9ec1" opacity=".55" transform="rotate(-10 33 26)"/><ellipse cx="67" cy="26" rx="5" ry="13" fill="#ff9ec1" opacity=".55" transform="rotate(10 67 26)"/><circle cx="50" cy="62" r="33" fill="url(#gF)"/>'+EY(37,62)+EY(63,62)+BL+'<ellipse cx="50" cy="68" rx="3.2" ry="2.2" fill="#ff7aa8"/>'+SM+HL+'<g fill="#ff6fa3"><ellipse cx="70" cy="38" rx="8" ry="5" transform="rotate(-25 70 38)"/><ellipse cx="82" cy="34" rx="8" ry="5" transform="rotate(25 82 34)"/><circle cx="76" cy="37" r="3.2" fill="#e24a86"/></g></svg>',
+ imp:'<svg viewBox="0 0 100 100">'+AVG+'<path d="M20 46Q8 10 30 6Q42 24 42 40Z" fill="url(#gD)"/><path d="M80 46Q92 10 70 6Q58 24 58 40Z" fill="url(#gD)"/><circle cx="50" cy="58" r="36" fill="url(#gD)"/><ellipse cx="50" cy="68" rx="27" ry="23" fill="url(#gF)"/><path d="M50 40c-6-6-12-1-8 4l8 7 8-7c4-5-2-10-8-4z" fill="#ff7ab6"/>'+EY(38,66)+EY(62,66)+BL+'<ellipse cx="50" cy="71" rx="3" ry="2" fill="#7b3f9e"/>'+SM.replace('M45 74','M45 77')+'<ellipse cx="36" cy="30" rx="9" ry="4" fill="#fff" opacity=".25"/></svg>',
+ fox:'<svg viewBox="0 0 100 100">'+AVG+'<path d="M16 12L44 34L16 54Z" fill="url(#gO)"/><path d="M84 12L56 34L84 54Z" fill="url(#gO)"/><path d="M22 24L38 36L22 46Z" fill="#ffd9b8"/><path d="M78 24L62 36L78 46Z" fill="#ffd9b8"/><circle cx="50" cy="60" r="34" fill="url(#gO)"/><ellipse cx="50" cy="74" rx="24" ry="17" fill="#fff"/>'+EY(36,58)+EY(64,58)+'<ellipse cx="50" cy="68" rx="4" ry="3" fill="#2d1e2f"/>'+SM.replace('M45 74','M45 75')+'<ellipse cx="36" cy="40" rx="11" ry="5" fill="#fff" opacity=".35"/></svg>',
+ bear:'<svg viewBox="0 0 100 100">'+AVG+'<circle cx="22" cy="28" r="13" fill="url(#gB)"/><circle cx="78" cy="28" r="13" fill="url(#gB)"/><circle cx="22" cy="28" r="6" fill="#e9c7a4"/><circle cx="78" cy="28" r="6" fill="#e9c7a4"/><circle cx="50" cy="58" r="35" fill="url(#gB)"/><ellipse cx="50" cy="70" rx="17" ry="13" fill="#f3dcc2"/>'+EY(36,54)+EY(64,54)+'<ellipse cx="50" cy="66" rx="4.5" ry="3.2" fill="#3b2418"/><path d="M45 72q5 5 10 0" stroke="#3b2418" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="36" rx="11" ry="5" fill="#fff" opacity=".3"/></svg>'
+};
+const AVN=["bunny","imp","fox","bear"];
+const KC=["#e8731a","#2b7fd8","#d6479a"];
+const LV={"3":{c:"#2b7fd8"},"B":{c:"#2e9e6a",e:"+"},"4":{c:"#e8731a"}};
+const EMO=["🍦","🎬","🧸","🎮","📚","🍕","🎨","🎁","🏊","🎢","🍰","🛍️"];
+const PC={feed:2,wash:3,play:1};
+const DEFAULT_GIFTS=[
+{id:"digital-star",i:"⭐",n:"Stern-Abzeichen / 星星徽章",c:5,type:"digital"},
+{id:"digital-glasses",i:"👓",n:"Fino-Brille / 小眼镜",c:10,type:"digital"},
+{id:"digital-bow",i:"🎀",n:"Fino-Schleife / 蝴蝶结",c:15,type:"digital"},
+{id:"digital-crown",i:"👑",n:"Goldene Fino-Krone / 金色皇冠",c:20,type:"digital"},
+{id:"gift-stickers",i:"🌈",n:"Sticker-Set / 贴纸套装",c:25,type:"physical"},
+{id:"gift-stationery",i:"✏️",n:"Kleine Schreibwaren / 文具",c:30,type:"physical"},
+{id:"gift-surprise",i:"🎁",n:"Überraschungsgeschenk / 惊喜礼物",c:40,type:"physical"},
+{id:"gift-wish",i:"💝",n:"Wunschgeschenk / 愿望礼物",c:50,type:"physical"}
+];
+const WD={de:["Mo","Di","Mi","Do","Fr","Sa","So"],zh:["一","二","三","四","五","六","日"]};
+const TX={
+de:{sub:"Lesen · Abhaken · Gemeinsam besser",lab:"Wer liest heute?",admin:"Lesepunkte und Belohnungen sind online. Änderungen durch die Administratorin benötigen ein Passwort.",avail:"verfügbare Punkte",title:"Finos Lesepass",plan:"Plan",wish:"Wünsche",stat:"Statistik",cal:"Monat",pet:"Fino",set:"Mehr",
+wk:"Diese Woche",mon:"Punkte im Monat",rankT:"Platz im Monat",artT:"Artikel erledigt",pts:"Punkte",today:"Heute",artsel:"Artikel dieser Woche",L3:"Klasse 3",L4:"Klasse 4",LB:"Brücke 3+4",S3:"Kl. 3",S4:"Kl. 4",SB:"Brücke",acc:"% richtig",go:"✅ Fertig",doneT:"Erledigt",blocked:"Schon die andere Stufe gewählt",rules:"Fertig +1 · ab 80 % +1 · ab 95 % noch +1",recs:"Einträge an diesem Tag",none:"Keine Einträge.",
+bal:"Kontostand",earn:"Verdient",how:"So gibt es Punkte",wishes:"Wunschliste",need:"noch",redeem:"Einlösen",addwish:"Wunsch hinzufügen",wname:"Name",wcost:"Punkte",add:"+ Hinzufügen",hist:"Eingelöst",nohist:"Noch nichts eingelöst.",nowish:"Noch keine Wünsche.",
+per_wk:"Woche",per_mo:"Monat",share:"Punkte der Kinder",daily:"Verlauf",rank:"Rangliste (Punkte)",exam:"Monatsprüfung",escoreph:"Ergebnis in % (gewähltes Kind)",save:"Speichern",saved:"Gespeichert ✓",noRank:"In diesem Monat noch keine Punkte.",noEx:"Noch keine Ergebnisse.",award:"Vergeben?",awarded:"Vergeben ✓",bad:"Bitte 0–100.",
+petn:"Name",sat:"Hunger",cln:"Sauber",mood:"Laune",feed:"Füttern",wash:"Waschen",play:"Spielen",petmsg1:"Braucht dringend Zuwendung.",petmsg2:"Geht so. Etwas Pflege wäre schön.",petmsg3:"Fino ist glücklich und voller Energie!",cost:"Punkte",
+setT:"Einstellungen",sname:"Name",sgrade:"Klasse (3 oder 4)",sgoal:"Monatsziel",prizes:"Preise (Plätze 1–3)",prP:"Punkte-Wertung",prE:"Monatsprüfung",copy:"📋 Monats-Zusammenfassung kopieren",copied:"Kopiert.",manual:"Bitte Text markieren und kopieren.",backup:"Sicherung",mk:"Sicherung erstellen",rs:"Wiederherstellen",bk:"Sicherungstext zum Wiederherstellen hier einfügen.",del:"Löschen",month:"Monat",red:"Eingelöst",lc:"Lesen",exrule:"Teilnahme +1 · ab 80 % +1 · ab 90 % +2 · 100 % +3 (Zusatzpunkte zur Teilnahme). Die Punkte kommen aufs Konto, zählen aber nicht in der Punkte-Rangliste.",stage:"Stufe",st1:"Baby",st2:"Kind",st3:"Jugendlich",st4:"Erwachsen",tonext:"Bis zur nächsten Stufe noch",maxlv:"Ausgewachsen! 🎉",growinfo:"Jede Pflege lässt das Tier wachsen (ausgegebene Punkte = Wachstum).",p3d:"Tippe aufs Tier oder ziehe, um es zu drehen."},
+zh:{sub:"阅读 · 打卡 · 一起进步",lab:"今天谁来阅读？",admin:"积分与奖励已连接云端，管理员修改需要密码。",avail:"可用积分",title:"Fino 阅读打卡",plan:"计划",wish:"心愿",stat:"统计",cal:"月历",pet:"宠物",set:"设置",
+wk:"本周",mon:"本月得分",rankT:"本月名次",artT:"已完成文章",pts:"分",today:"今天",artsel:"本周文章",L3:"三年级题目",L4:"四年级题目",LB:"3+4 过渡题",S3:"3年级",S4:"4年级",SB:"3+4过渡",acc:"正确率 %",go:"✅ 快速完成",doneT:"已完成",blocked:"已选了另一套",rules:"完成 +1 · 正确率≥80% 再 +1 · ≥95% 再 +1",recs:"当天记录",none:"还没有记录。",
+bal:"积分余额",earn:"累计赚到",how:"如何获得积分",wishes:"我的愿望清单",need:"还差",redeem:"兑换",addwish:"添加愿望",wname:"名称",wcost:"所需积分",add:"+ 添加",hist:"兑换历史",nohist:"暂无兑换记录。",nowish:"还没有愿望。",
+per_wk:"本周",per_mo:"本月",share:"三个孩子的积分占比",daily:"得分趋势",rank:"排行榜（打卡积分）",exam:"月考",escoreph:"成绩（%），针对选中的孩子",save:"保存",saved:"已保存 ✓",noRank:"这个月还没有积分。",noEx:"还没有成绩。",award:"已发放？",awarded:"已发放 ✓",bad:"请输入 0–100。",
+petn:"名字",sat:"饱腹",cln:"清洁",mood:"心情",feed:"喂食",wash:"洗香香",play:"玩耍",petmsg1:"需要你的照顾了。",petmsg2:"还可以，再照顾一下会更好。",petmsg3:"今天精神满满，想围着你转圈圈！",cost:"分",
+setT:"设置",sname:"名字",sgrade:"年级（3 或 4）",sgoal:"月目标",prizes:"名次奖励（第1–3名）",prP:"打卡积分排名",prE:"月考排名",copy:"📋 复制本月汇总",copied:"已复制。",manual:"请长按文字，手动复制。",backup:"备份",mk:"生成备份",rs:"恢复",bk:"恢复时请把备份文字粘贴到这里。",del:"删除",month:"本月",red:"已兑换",lc:"阅读",exrule:"参加 +1 · ≥80% 再 +1 · ≥90% 再 +2 · 满分再 +3（在参加分的基础上加）。分数会进积分账户，但不计入打卡积分排行榜。",stage:"阶段",st1:"宝宝",st2:"小朋友",st3:"少年",st4:"成年",tonext:"离下一阶段还差",maxlv:"已经长大啦！🎉",growinfo:"每次照顾都会让宠物成长（花掉的积分＝成长值）。",p3d:"点一点宠物，或左右拖动可以转动它。"}
+};
+const def=()=>({v:3,goal:8,cur:1,rewards:[],exams:{},prizes:{pts:["🎁 Überraschungsgeschenk (ca. 5 €)","✏️ Schreibwaren (ca. 3 €)","🏅 Urkunde + Sticker"],exam:["","",""]},award:{},pending:[],owned:{},pets:{},kids:[{id:"a",name:"小桃",g:4,log:[]},{id:"b",name:"艾米",g:4,log:[]},{id:"c",name:"Lily",g:3,log:[]}]});
+let S=def();
+// Cloud test: do not import localStorage state. Original backups are untouched.
+(function(){const F={a:["小桃",4],b:["艾米",4],c:["Lily",3]};if(S.v!==2&&S.v!==3){S.kids.forEach(k=>{const f=F[k.id];if(f){k.name=f[0];k.g=f[1]}})}S.v=3;S.kids.forEach(k=>{if(!k.g)k.g=4});S.rewards.forEach(r=>{if(!r.i)r.i="🎁";if(!r.type)r.type="physical"});
+ if(!Array.isArray(S.pending))S.pending=[];
+ if(!S.owned||typeof S.owned!=="object")S.owned={};
+ if(!S.shopReady){const ids=new Set(S.rewards.map(r=>r.id));DEFAULT_GIFTS.forEach(r=>{if(!ids.has(r.id))S.rewards.push({...r})});S.shopReady=true}
+ if(!S.prizes||!Array.isArray(S.prizes.pts))S.prizes={pts:["","",""],exam:["","",""]};
+ if(!S.prizes.pts.some(x=>x))S.prizes.pts=["🎁 Überraschungsgeschenk (ca. 5 €)","✏️ Schreibwaren (ca. 3 €)","🏅 Urkunde + Sticker"]})();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang=(()=>{try{return localStorage.getItem("lang")||"de"}catch(e){return "de"}})();
+const t=k=>TX[lang][k]||k;
+function save(){render()} // no local shadow writes in cloud test
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>addD(new Date(d.getFullYear(),d.getMonth(),d.getDate()),-((d.getDay()+6)%7));
+const today=()=>ymd(new Date());
+const ym=d=>d.slice(0,7);
+const total=k=>k.log.reduce((a,e)=>a+e.p,0);
+const pendingCost=k=>S.pending.filter(x=>x.kid===k.id&&x.status==="pending").reduce((sum,x)=>sum+x.cost,0);
+const available=k=>total(k)-pendingCost(k);
+const own=k=>(S.owned[k.id]||[]);
+let shopCategory="all";
+const ptsIn=(k,f,nx)=>k.log.filter(e=>e.p>0&&f(e.d)&&!(nx&&e.ex)).reduce((a,e)=>a+e.p,0);
+const examPts=n=>1+(n===100?3:n>=90?2:n>=80?1:0);
+const inMonth=m=>d=>ym(d)===m;
+const inWeek=()=>{const a=ymd(monday(new Date())),b=ymd(addD(monday(new Date()),6));return d=>d>=a&&d<=b};
+const lvS=l=>t("S"+l),lvN=l=>t("L"+l);
+let tab="plan",selD=today(),viewM=ym(today()),per="wk",sel="a";
+const kidOf=()=>S.kids.find(k=>k.id===sel)||S.kids[0];
+const done=(k,a)=>new Set(k.log.filter(e=>e.a===a).map(e=>e.lv));
+function levels(k){return k.g===3?["3","B","4"]:["4","B"]}
+function can(k,a,l){const d=done(k,a);if(d.has(l))return false;if(k.g===3&&(l==="B"||l==="4"))return !d.has("B")&&!d.has("4");return true}
+function ranked(list){list.sort((a,b)=>b.v-a.v||a.k.id.localeCompare(b.k.id));list.forEach((x,i)=>x.r=i+1);return list}
+function toast(m){const e=$("#toast");e.textContent=m;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1500)}
+const medal=r=>["🥇","🥈","🥉"][r-1]||r+".";
+const cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+function petOf(k){
+ let p=S.pets[k.id];if(!p)p=S.pets[k.id]={type:"dog",name:"Fino",sat:70,cln:70,mood:70,xp:0,t:Date.now()};
+ if(["dog","bunny","fox","bear"].indexOf(p.type)<0)p.type="dog";
+ const dd=(Date.now()-p.t)/864e5;
+ return Object.assign({},p,{sat:cl(p.sat-dd*15),cln:cl(p.cln-dd*10),mood:cl(p.mood-dd*12)});
+}
+
+function head(){
+ const k=kidOf(),ks=$("#kidsel");ks.innerHTML=S.kids.map(x=>'<option value="'+x.id+'"'+(x.id===k.id?" selected":"")+'>'+esc(x.name)+' · '+lvS(String(x.g))+'</option>').join("");
+ $("#sub").textContent=t("sub");$("#lab").textContent=t("lab");$("#admin").textContent=t("admin");$("#avail").textContent=t("avail");
+ $("#heroname").textContent=k.name+" · "+t("title");$("#herop").textContent=total(k);
+ $("#lang").value=lang;document.documentElement.lang=lang;document.title=t("title");
+ const tabs=[["plan","📅"],["wish","🎁"],["stat","📊"],["cal","🗓️"],["pet","🐾"],["set","⚙️"]];
+ $("#nav").innerHTML=tabs.map(x=>'<button class="'+(tab===x[0]?"on":"")+'" data-a="tab" data-t="'+x[0]+'"><b>'+x[1]+'</b>'+t(x[0])+'</button>').join("");
+}
+
+function tile(l,v,sub,bar){return '<div class="tile"><div class="mut">'+l+'</div><div class="tv">'+v+'</div>'+(bar!=null?'<div class="bar"><i style="width:'+Math.min(100,bar)+'%"></i></div>':'')+(sub?'<div class="mut" style="font-size:13px">'+sub+'</div>':'')+'</div>'}
+function vPlan(){
+ const k=kidOf(),T0=today(),m=today().slice(0,7);
+ const mp=ptsIn(k,inMonth(m)),rk=ranked(S.kids.map(x=>({k:x,v:ptsIn(x,inMonth(m),true)}))).find(x=>x.k.id===k.id);
+ const arts=new Set(k.log.filter(e=>e.a).map(e=>e.a)).size;
+ let h='<div class="tiles">'+tile(t("wk"),ptsIn(k,inWeek()),t("pts"))+tile(t("mon"),mp+" / "+S.goal,"",S.goal>0?mp/S.goal*100:0)+tile(t("rankT"),mp>0?medal(rk.r)+(rk.r>3?"":" "+rk.r):"–","")+tile(t("artT"),arts+" / 37",levels(k).map(l=>lvS(l)+" "+new Set(k.log.filter(e=>e.lv===l).map(e=>e.a)).size).join(" · "))+'</div>';
+ const ws=monday(new Date(selD+"T00:00:00"));
+ h+='<div class="card"><div class="strip">';
+ for(let i=0;i<7;i++){const d=addD(ws,i),ds=ymd(d),c=k.log.filter(e=>e.d===ds&&e.a).length;
+  h+='<button class="day'+(ds===selD?" on":"")+(ds===T0?" td":"")+'" data-a="day" data-d="'+ds+'"><small>'+WD[lang][i]+'</small><b>'+d.getDate()+'.'+(d.getMonth()+1)+'.</b><i>'+(c?"● "+c:"·")+'</i></button>'}
+ h+='</div><div class="wkn row" style="justify-content:space-between"><button data-a="wkn" data-n="-1">◀</button><button data-a="day" data-d="'+T0+'">'+t("today")+'</button><button data-a="wkn" data-n="1">▶</button></div></div>';
+ h+='<div class="card"><label class="mut" for="art">'+t("artsel")+'</label><select class="w" id="art">'+TITLES.map((x,i)=>'<option value="'+(i+1)+'"'+(S.cur===i+1?" selected":"")+'>'+pad(i+1)+' '+esc(x)+'</option>').join("")+'</select><div class="mut" style="margin-top:6px">'+selD.slice(5).replace("-",".")+' · '+t("rules")+'</div>';
+ levels(k).forEach(l=>{
+  const e=k.log.find(x=>x.a===S.cur&&x.lv===l),ok=!!e,av=can(k,S.cur,l);
+  h+='<div class="task'+(ok?" ok":(av?"":" no"))+'" style="--c:'+LV[l].c+'"><div class="ic">'+(LV[l].e||l)+'</div><div class="tx"><b>'+lvN(l)+' · '+pad(S.cur)+'</b><small>'+(ok?t("doneT")+" · "+e.d.slice(5).replace("-",".")+(e.acc!=null?" · "+e.acc+" %":"")+" · +"+e.p+" ⭐":(av?"":t("blocked")))+'</small></div>'+
+   (ok||!av?'':'<input id="acc-'+l+'" type="number" inputmode="numeric" min="0" max="100" placeholder="'+t("acc")+'"><button class="go" data-a="quick" data-l="'+l+'">'+t("go")+'</button>')+'</div>';
+ });
+ h+='</div><div class="card"><h3>'+t("recs")+'</h3>';
+ const rs=k.log.map((e,i)=>({e,i})).filter(x=>x.e.d===selD);
+ h+=rs.length?rs.map(x=>'<div class="li"><span>'+(x.e.a?pad(x.e.a)+" · "+lvS(x.e.lv)+(x.e.acc!=null?" · "+x.e.acc+" %":""):esc(x.e.t||(x.e.p<0?t("red"):t("lc"))))+'</span><span><b class="'+(x.e.p>0?"pos":"mut")+'">'+(x.e.p>0?"+":"")+x.e.p+'</b> <button data-a="delrec" data-i="'+x.i+'" aria-label="'+t("del")+'">✕</button></span></div>').join(""):'<p class="mut">'+t("none")+'</p>';
+ return h+'</div>';
+}
+
+function vWish(){
+ const k=kidOf(),b=available(k),m=ym(today()),owned=own(k);
+ const tabs=[["all",lang==="de"?"Alle Geschenke":"全部奖励"],["digital",lang==="de"?"Virtuell":"虚拟配件"],["physical",lang==="de"?"Echte Geschenke":"实物礼物"]];
+ let h='<div class="card balbox"><div class="mut">'+esc(k.name)+' · '+t("bal")+'</div><div class="big">'+b+' ⭐</div><div class="mut">'+(lang==="de"?"Gesamt":"总积分")+': '+total(k)+' · '+(lang==="de"?"Reserviert":"待审批预留")+': '+pendingCost(k)+' ⭐</div><div class="rule"><b>'+t("how")+'</b><br>'+t("rules")+'</div></div>';
+ h+='<div class="card"><h3>🎁 '+(lang==="de"?"Finos Belohnungsshop":"Fino 奖励商店")+'</h3><p class="mut">'+(lang==="de"?"Virtuelle Gegenstände werden sofort freigeschaltet. Echte Geschenke benötigen eine Bestätigung.":"虚拟配件积分足够即可兑换，实物礼物需要确认后才扣分。")+'</p><div class="shop-tabs">'+tabs.map(x=>'<button data-a="shopfilter" data-cat="'+x[0]+'" class="'+(shopCategory===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div><div class="grid2">';
+ S.rewards.filter(r=>shopCategory==="all"||r.type===shopCategory).slice().sort((x,y)=>x.c-y.c).forEach(r=>{
+  const has=owned.includes(r.id),waiting=S.pending.some(q=>q.status==="pending"&&q.kid===k.id&&q.rewardId===r.id),ok=b>=r.c;
+  h+='<div class="rw"><div class="re">'+esc(r.i||"🎁")+'</div><b>'+esc(r.n)+'</b><div class="gift-note">'+(r.type==="digital"?"✨ Digital":"🎁 Geschenk")+'</div><div class="tv" style="margin:0">'+r.c+' ⭐</div><div class="bar" style="width:100%"><i style="width:'+Math.min(100,b/r.c*100)+'%"></i></div>'+
+   (has&&r.type==="digital"?'<div class="gift-status">'+(lang==="de"?"✓ Freigeschaltet":"✓ 已解锁")+'</div>':waiting?'<div class="gift-status">'+(lang==="de"?"⏳ Wartet":"⏳ 等待批准")+'</div>':ok?'<button class="p" data-a="redeem" data-id="'+esc(r.id)+'">'+t("redeem")+'</button>':'<div class="mut">'+t("need")+' '+(r.c-b)+' ⭐</div>')+'</div>';
+ });
+ h+='</div></div>';
+ const request=S.pending.filter(x=>x.kid===k.id).slice().reverse();
+ if(request.length)h+='<div class="card"><h3>📋 '+(lang==="de"?"Geschenkanfragen":"实物兑换申请")+'</h3>'+request.map(q=>'<div class="li"><span>'+esc(q.icon+" "+q.name)+'</span><span class="mut">'+(q.status==="pending"?"⏳":q.status==="approved"?"✅":"❌")+' '+(q.status==="pending"?(lang==="de"?"Offen":"待批准"):q.status==="approved"?(lang==="de"?"Bestätigt":"已批准"):(lang==="de"?"Abgelehnt":"已拒绝"))+'</span></div>').join("")+'</div>';
+ const hs=k.log.filter(e=>e.p<0).slice().reverse().slice(0,10);
+ h+='<div class="card"><h3>'+t("hist")+'</h3>'+(hs.length?hs.map(e=>'<div class="li"><span>'+esc(e.t||t("red"))+'</span><span class="mut">'+e.d.slice(5).replace("-",".")+' · '+e.p+'</span></div>').join(""):'<p class="mut">'+t("nohist")+'</p>')+'</div>';
+ return h;
+}
+
+function donut(items,label){
+ const T=items.reduce((a,x)=>a+x.v,0),C=2*Math.PI*52;let off=0;
+ let s='<svg viewBox="0 0 140 140" width="170" height="170" style="display:block;margin:0 auto"><g transform="rotate(-90 70 70)"><circle cx="70" cy="70" r="52" fill="none" stroke="var(--ac2)" stroke-width="22"/>';
+ if(T)items.forEach(x=>{const len=x.v/T*C;if(len>0){s+='<circle cx="70" cy="70" r="52" fill="none" stroke="'+x.c+'" stroke-width="22" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'"/>';off+=len}});
+ return s+'</g><text x="70" y="70" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">'+T+'</text><text x="70" y="88" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">'+label+'</text></svg>';
+}
+function rankList(items,cat,fmt,none){
+ if(!items.length)return '<p class="mut">'+none+'</p>';
+ return items.map(x=>{const pr=S.prizes[cat][x.r-1]||"",key=viewM+"|"+cat+"|"+x.k.id,on=!!S.award[key];
+  return '<div class="li"><span>'+medal(x.r)+' '+esc(x.k.name)+' · '+fmt(x.v)+(x.r<=3&&pr?' → '+esc(pr):'')+'</span>'+(x.r<=3&&pr?'<button class="'+(on?"on":"")+'" data-a="award" data-key="'+key+'">'+(on?t("awarded"):t("award"))+'</button>':'')+'</div>'}).join("");
+}
+function vStat(){
+ const k=kidOf(),f=per==="wk"?inWeek():inMonth(ym(today()));
+ const items=S.kids.map((x,i)=>({v:ptsIn(x,f),c:KC[i%3],n:x.name}));
+ let h='<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+t("share")+'</h3><span class="row"><button class="'+(per==="wk"?"on":"")+'" data-a="per" data-p="wk">'+t("per_wk")+'</button><button class="'+(per==="mo"?"on":"")+'" data-a="per" data-p="mo">'+t("per_mo")+'</button></span></div>'+donut(items,t("pts"))+'<div class="leg" style="margin-top:8px">'+items.map(x=>'<span style="--c:'+x.c+'">'+esc(x.n)+' '+x.v+'</span>').join("")+'</div></div>';
+ let bars="";
+ if(per==="wk"){const ms=monday(new Date());const vals=[0,1,2,3,4,5,6].map(i=>[WD[lang][i],ptsIn(k,d=>d===ymd(addD(ms,i)))]);const mx=Math.max(1,...vals.map(v=>v[1]));bars=vals.map(v=>'<div><span>'+v[1]+'</span><i style="height:'+v[1]/mx*80+'%"></i>'+v[0]+'</div>').join("")}
+ else{const mm=ym(today()),first=new Date(mm+"-01T00:00:00"),wkv={};k.log.filter(e=>e.p>0&&ym(e.d)===mm).forEach(e=>{const w=Math.floor((parseInt(e.d.slice(8),10)+((first.getDay()+6)%7)-1)/7);wkv[w]=(wkv[w]||0)+e.p});const n=Math.ceil((new Date(first.getFullYear(),first.getMonth()+1,0).getDate()+((first.getDay()+6)%7))/7);const mx=Math.max(1,...Object.values(wkv),0);bars=Array.from({length:n},(_,i)=>'<div><span>'+(wkv[i]||0)+'</span><i style="height:'+(wkv[i]||0)/mx*80+'%"></i>W'+(i+1)+'</div>').join("")}
+ h+='<div class="card"><h3>'+esc(k.name)+' · '+t("daily")+'</h3><div class="sbar">'+bars+'</div></div>';
+ h+='<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+t("rank")+'</h3><span class="row"><button data-a="mshift" data-n="-1">◀</button><b>'+viewM+'</b><button data-a="mshift" data-n="1">▶</button></span></div>'+rankList(ranked(S.kids.map(x=>({k:x,v:ptsIn(x,inMonth(viewM),true)})).filter(x=>x.v>0)),"pts",v=>v+" "+t("pts"),t("noRank"))+'</div>';
+ const ex=S.exams[viewM]||{};
+ h+='<div class="card"><h3>'+t("exam")+' · '+viewM+'</h3><p class="mut" style="margin:0 0 8px">'+t("exrule")+'</p><div class="row"><input id="escore" type="number" inputmode="numeric" min="0" max="100" placeholder="'+t("escoreph")+'" style="flex:1;width:auto"><button class="p" data-a="esave">'+t("save")+'</button></div>'+rankList(ranked(S.kids.filter(x=>ex[x.id]!=null).map(x=>({k:x,v:ex[x.id]}))),"exam",v=>v+" % (+"+examPts(v)+")",t("noEx"))+'</div>';
+ return h;
+}
+
+function vCal(){
+ const k=kidOf(),p=viewM.split("-").map(Number),first=new Date(p[0],p[1]-1,1),off=(first.getDay()+6)%7,days=new Date(p[0],p[1],0).getDate();
+ let h='<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(k.name)+' · '+t("month")+' '+viewM+'</h3><span class="row"><button data-a="mshift" data-n="-1">◀</button><button data-a="mshift" data-n="1">▶</button></span></div><p class="mut">'+ptsIn(k,inMonth(viewM))+' '+t("pts")+'</p><div class="cal">'+WD[lang].map(w=>'<div class="h">'+w+'</div>').join("");
+ for(let i=0;i<off;i++)h+='<div style="border:0;background:none"></div>';
+ for(let d=1;d<=days;d++){const ds=viewM+"-"+pad(d),es=k.log.filter(e=>e.d===ds&&e.a),pt=es.reduce((a,e)=>a+e.p,0);
+  h+='<div class="'+(ds===today()?"td ":"")+(es.length?"has":"")+'" data-a="calday" data-d="'+ds+'" style="cursor:pointer">'+d+(es.length?'<b>✓'+es.length+'</b><span>+'+pt+'</span>':'')+'</div>'}
+ return h+'</div></div>';
+}
+
+const ST=[0,20,50,100];
+function vPet(){
+ const k=kidOf(),p=petOf(k),b=available(k),avg=(p.sat+p.cln+p.mood)/3,xp=p.xp||0;
+ let lv=1;ST.forEach((x,i)=>{if(xp>=x)lv=i+1});
+ const nx=lv<4?ST[lv]:null,gp=nx?(xp-ST[lv-1])/(nx-ST[lv-1])*100:100;
+ const bar=(l,v,c)=>'<div class="pb"><span>'+l+'</span><div class="bar"><i style="width:'+v+'%;background:'+c+'"></i></div><span>'+v+'</span></div>';
+ let h='<div class="card pet"><div class="mut">'+esc(k.name)+' · ⭐ '+b+'</div><div class="p3d" id="pet3d"></div><p class="mut" style="margin:2px 0 8px">'+t("p3d")+'</p>';
+ h+='<div class="owned-pet">'+(own(k).length?own(k).map(id=>{const r=S.rewards.find(x=>x.id===id);return r?'<span class="gift-status">'+esc(r.i+" "+r.n)+'</span>':''}).join(""):(lang==="de"?"Noch keine Accessoires. Entdecke den Shop!":"还没有配件，去商店看看吧！"))+'</div>';
+ h+='<input id="petn" value="'+esc(p.name)+'" maxlength="16" style="text-align:center;font-weight:700;max-width:220px"><p style="margin:6px 0 0"><b>'+t("stage")+' '+lv+'/4 · '+t("st"+lv)+'</b></p><div class="bar" style="max-width:260px;margin:6px auto"><i style="width:'+gp+'%;background:#e8a355"></i></div><p class="mut" style="margin:0">'+(nx?t("tonext")+' '+(nx-xp)+' '+t("pts"):t("maxlv"))+'</p><p class="mut">'+t(avg<30?"petmsg1":avg<60?"petmsg2":"petmsg3")+'</p>'+bar(t("sat"),p.sat,"#e8a355")+bar(t("cln"),p.cln,"#2b7fd8")+bar(t("mood"),p.mood,"#2e9e6a");
+ h+='<div class="row" style="margin-top:12px;justify-content:center">'+["feed","wash","play"].map(a=>'<button class="p" data-a="pet" data-w="'+a+'"'+(b<PC[a]?" disabled":"")+'>'+t(a)+' −'+PC[a]+' ⭐</button>').join("")+'</div><p class="mut">'+t("growinfo")+'</p><div class="row" style="margin-top:8px;justify-content:center">'+[["dog","🐶"],["bunny","🐰"],["fox","🦊"],["bear","🐻"]].map(x=>'<button class="'+(p.type===x[0]?"on":"")+'" data-a="ptype" data-ty="'+x[0]+'" style="font-size:26px;padding:6px 12px">'+x[1]+'</button>').join("")+'</div></div>';
+ return h;
+}
+
+/* ---------- 3D pets (three.js) ---------- */
+let P3=null;
+const FB={dog:"bear",bunny:"bunny",fox:"fox",bear:"bear"};
+let _fz=null;
+function fuzz(){
+ if(_fz)return _fz;
+ const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),im=x.createImageData(128,128);
+ for(let i=0;i<im.data.length;i+=4){const v=110+Math.random()*145;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
+ x.putImageData(im,0,0);_fz=new THREE.CanvasTexture(c);_fz.wrapS=_fz.wrapT=THREE.RepeatWrapping;_fz.repeat.set(4,4);return _fz;
+}
+const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.95,metalness:0,bumpMap:fuzz(),bumpScale:.7},o||{}));
+function sph(g,r,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),m);o.position.set(x,y,z);o.scale.set(sx||1,sy||1,sz||1);g.add(o);return o}
+function eye(g,x,y,z,r,list){
+ const e=new THREE.Group();e.position.set(x,y,z);
+ e.add(new THREE.Mesh(new THREE.SphereGeometry(r,24,18),new THREE.MeshStandardMaterial({color:0x1b1220,roughness:.12,metalness:.25})));
+ const h=new THREE.Mesh(new THREE.SphereGeometry(r*.34,12,10),new THREE.MeshBasicMaterial({color:0xffffff}));h.position.set(r*.38,r*.42,r*.82);e.add(h);
+ const h2=new THREE.Mesh(new THREE.SphereGeometry(r*.16,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));h2.position.set(-r*.3,-r*.25,r*.9);e.add(h2);
+ g.add(e);list.push(e);
+}
+function buildPet(type,age,droop,accessories=[]){
+ const C={dog:["#d9a76a","#f6e3c8","#b9803f","#3b2418"],bunny:["#fff3f6","#ffffff","#ffb7cf","#ff7aa8"],fox:["#f08030","#fff6ea","#c85a1a","#2d1e2f"],bear:["#a06f47","#ecd3b0","#7c5030","#2b1a10"]}[type]||["#d9a76a","#f6e3c8","#b9803f","#3b2418"];
+ const mC=mat(C[0]),mL=mat(C[1]),mE=mat(C[2]),mN=new THREE.MeshStandardMaterial({color:C[3],roughness:.3});
+ const root=new THREE.Group(),body=new THREE.Group(),eyes=[];root.add(body);
+ const hs=[1.3,1.16,1.06,1][age],ls=[.65,.82,.95,1][age];
+ sph(body,.6,mC,0,.64,0,1,.92,1.12);
+ sph(body,.42,mL,0,.58,.36,.95,.9,.5);
+ [-.3,.3].forEach(x=>sph(body,.2,mL,x,.2,.46,1,ls,1.15));
+ [-.36,.36].forEach(x=>sph(body,.23,mC,x,.2,-.2,1,ls,1.2));
+ if(type==="fox"){const t=sph(body,.26,mC,0,.5,-.82,.8,.8,1.9);t.rotation.x=-.45;sph(body,.15,mL,0,.8,-1.3,1,1,1.1)}
+ else if(type==="bunny")sph(body,.2,mL,0,.62,-.66);
+ else sph(body,type==="dog"?.17:.15,mC,0,.78,-.64);
+ const head=new THREE.Group();head.position.set(0,1.32,.14);head.scale.setScalar(hs);body.add(head);
+ sph(head,.56,mC,0,0,0);
+ sph(head,.26,mL,0,-.16,.43,1.25,.9,1);
+ sph(head,.07,mN,0,-.06,.67,1.25,.85,1);
+ eye(head,-.2,.1,.47,.085,eyes);eye(head,.2,.1,.47,.085,eyes);
+ const mb=new THREE.MeshStandardMaterial({color:"#ff9db5",roughness:1,transparent:true,opacity:.55});
+ [-.34,.34].forEach(x=>sph(head,.1,mb,x,-.07,.43,1,.7,.35));
+ const sm=new THREE.Mesh(new THREE.TorusGeometry(.065,.013,8,20,Math.PI),mN);sm.position.set(0,-.2,.64);sm.rotation.z=Math.PI;head.add(sm);
+ if(type==="dog"){
+  [-1,1].forEach(s=>{const e=sph(head,.2,mE,s*.52,.0,.02,.6,1.55,.8);e.rotation.z=s*.28});
+  [[0,.53,.04,.22],[-.2,.48,0,.16],[.2,.48,0,.16],[-.1,.5,.14,.14],[.1,.5,.14,.14]].forEach(a=>sph(head,a[3],mC,a[0],a[1],a[2]));
+ }else if(type==="bunny"){
+  [-1,1].forEach(s=>{const e=sph(head,.17,mC,s*.2,.98,-.02,1,3.4,.65);e.rotation.z=-s*.12;const i=sph(head,.1,mE,s*.2,.98,.04,1,3.1,.4);i.rotation.z=-s*.12});
+ }else if(type==="fox"){
+  [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.21,.5,4),mE);e.position.set(s*.36,.56,0);e.rotation.z=-s*.32;head.add(e);
+   const i=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,4),mL);i.position.set(s*.35,.52,.07);i.rotation.z=-s*.32;head.add(i);
+   sph(head,.16,mL,s*.46,-.14,.2,1,.8,.9)});
+ }else{
+  [-1,1].forEach(s=>{sph(head,.2,mC,s*.42,.44,-.02);sph(head,.11,mL,s*.42,.44,.12,1,1,.5)});
+ }
+ if(age>=1){const sc=new THREE.Mesh(new THREE.TorusGeometry(.4,.09,14,40),new THREE.MeshStandardMaterial({color:"#e4574f",roughness:.8}));sc.position.set(0,.98,.12);sc.rotation.x=Math.PI/2;body.add(sc);sph(body,.1,new THREE.MeshStandardMaterial({color:"#e4574f",roughness:.8}),.2,.92,.5)}
+ if(age>=2){const bw=new THREE.Group(),pm=new THREE.MeshStandardMaterial({color:"#ff6fa3",roughness:.6});
+  [-1,1].forEach(s=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.13,.26,16),pm);c.rotation.z=s*Math.PI/2;c.position.x=s*.13;bw.add(c)});
+  bw.add(new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),pm));bw.position.set(.33,.5,.22);bw.rotation.z=-.3;head.add(bw)}
+ if(age>=3){const cr=new THREE.Group(),gm=new THREE.MeshStandardMaterial({color:"#ffc83d",metalness:.65,roughness:.28});
+  cr.add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.12,5),gm));
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2,c=new THREE.Mesh(new THREE.ConeGeometry(.06,.17,8),gm);c.position.set(Math.cos(a)*.22,.14,Math.sin(a)*.22);cr.add(c)}
+  cr.position.set(0,.62,-.02);head.add(cr)}
+ root.scale.setScalar([.62,.8,.96,1.12][age]);
+ head.rotation.x=droop?.3:0;
+ return{root,body,head,eyes};
+}
+function mountPet(){
+ const box=$("#pet3d");if(!box)return;
+ const k=kidOf(),p=petOf(k),xp=p.xp||0;let age=0;ST.forEach((x,i)=>{if(xp>=x)age=i});
+ const avg=(p.sat+p.cln+p.mood)/3,fb=()=>{box.innerHTML=AV[FB[p.type]||"fox"];box.firstChild.style.cssText="width:100%;height:100%"};
+ if(!window.THREE)return fb();
+ try{
+  if(!P3){
+   const canvas=document.createElement("canvas"),r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+   r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);cam.position.set(0,1.7,7.8);cam.lookAt(0,1.15,0);
+   sc.add(new THREE.HemisphereLight(0xffffff,0x9a8a78,.95));
+   const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(2.5,4,3.5);sc.add(dl);
+   const fl=new THREE.DirectionalLight(0xffe6d0,.3);fl.position.set(-3,2,2);sc.add(fl);
+   const sh=document.createElement("canvas");sh.width=sh.height=64;const sx=sh.getContext("2d"),gr=sx.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,"rgba(0,0,0,.35)");gr.addColorStop(1,"rgba(0,0,0,0)");sx.fillStyle=gr;sx.fillRect(0,0,64,64);
+   const blob=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.01;sc.add(blob);
+   P3={r,sc,cam,canvas,raf:0,key:"",jv:0,jy:0,drag:0,dn:false,lx:0,mv:0,last:0,blinkAt:2};
+   canvas.style.cssText="width:100%;height:100%;display:block;touch-action:pan-y";
+   canvas.addEventListener("pointerdown",e=>{P3.dn=true;P3.lx=e.clientX;P3.mv=0});
+   canvas.addEventListener("pointermove",e=>{if(P3.dn){const dx=e.clientX-P3.lx;P3.lx=e.clientX;P3.mv+=Math.abs(dx);P3.drag+=dx*.012}});
+   const up=()=>{if(P3.dn&&P3.mv<6)P3.jv=3.4;P3.dn=false};
+   canvas.addEventListener("pointerup",up);canvas.addEventListener("pointerleave",()=>{P3.dn=false});
+  }
+  box.appendChild(P3.canvas);
+  const w=box.clientWidth||300,h=box.clientHeight||260;P3.r.setSize(w,h,false);P3.cam.aspect=w/h;P3.cam.updateProjectionMatrix();
+  const accessories=own(k);const key=p.type+age+(avg<30?"s":"h")+accessories.slice().sort().join("|");
+  if(P3.key!==key){if(P3.pet)P3.sc.remove(P3.pet.root);P3.pet=buildPet(p.type,age,avg<30,accessories);P3.sc.add(P3.pet.root);P3.key=key}
+  if(!P3.raf)P3.raf=requestAnimationFrame(loop3);
+ }catch(e){fb()}
+}
+function loop3(ts){
+ if(!P3||!P3.canvas.isConnected||tab!=="pet"){if(P3)P3.raf=0;return}
+ const t=ts/1000,dt=Math.min(.05,t-(P3.last||t));P3.last=t;
+ P3.jv-=11*dt;P3.jy=Math.max(0,P3.jy+P3.jv*dt);if(P3.jy===0&&P3.jv<0)P3.jv=0;
+ const pt=P3.pet;
+ pt.root.position.y=Math.abs(Math.sin(t*1.8))*.025+P3.jy;
+ if(!P3.dn)P3.drag*=.97;
+ pt.body.rotation.y=Math.sin(t*.6)*.35+P3.drag;
+ pt.head.rotation.y=Math.sin(t*.9)*.22;pt.head.rotation.z=Math.sin(t*1.3)*.04;
+ const bl=t>P3.blinkAt&&t<P3.blinkAt+.14;if(t>P3.blinkAt+.14)P3.blinkAt=t+2.5+Math.random()*3;
+ pt.eyes.forEach(e=>e.scale.y=bl?.1:1);
+ P3.r.render(P3.sc,P3.cam);P3.raf=requestAnimationFrame(loop3);
+}
+
+function vSet(){
+ const k=kidOf();
+ const html= '<div class="card"><h3>'+t("setT")+' · '+esc(k.name)+'</h3><label class="mut" for="sname">'+t("sname")+'</label><input id="sname" maxlength="20" value="'+esc(k.name)+'"><label class="mut" for="sgrade" style="display:block;margin-top:8px">'+t("sgrade")+'</label><select class="w" id="sgrade"><option value="3"'+(k.g===3?" selected":"")+'>3</option><option value="4"'+(k.g===4?" selected":"")+'>4</option></select><label class="mut" for="sgoal" style="display:block;margin-top:8px">'+t("sgoal")+'</label><input id="sgoal" type="number" min="1" value="'+S.goal+'"><div class="row" style="margin-top:10px"><button class="p" data-a="ssave">'+t("save")+'</button></div></div>'+
+ '<div class="card"><h3>'+t("prizes")+'</h3><div class="mut">'+t("prP")+'</div><div class="row">'+[0,1,2].map(i=>'<input id="pp'+i+'" value="'+esc(S.prizes.pts[i]||"")+'" placeholder="'+(i+1)+'." style="flex:1;min-width:100px;width:auto">').join("")+'</div><div class="mut" style="margin-top:8px">'+t("prE")+'</div><div class="row">'+[0,1,2].map(i=>'<input id="pe'+i+'" value="'+esc(S.prizes.exam[i]||"")+'" placeholder="'+(i+1)+'." style="flex:1;min-width:100px;width:auto">').join("")+'</div><div class="row" style="margin-top:10px"><button class="p" data-a="psave">'+t("save")+'</button></div></div>'+
+ '<div class="card"><button data-a="copy">'+t("copy")+'</button><textarea id="ctxt" readonly rows="5" style="display:none;margin-top:8px"></textarea><p class="mut" id="cmsg"></p></div>'+
+ '<div class="card"><h3>'+t("backup")+'</h3><textarea id="bk" rows="3" placeholder="'+t("bk")+'"></textarea><div class="row" style="margin-top:8px"><button data-a="mk">'+t("mk")+'</button><button data-a="rs">'+t("rs")+'</button></div></div>';
+ const pend=S.pending.filter(q=>q.status==='pending');
+ const rows=adminPassword?('<div class="card"><h3>🎁 '+(lang==='de'?'Offene Geschenkanfragen':'待审批礼物')+'</h3>'+(pend.length?pend.map(q=>'<div class="li"><span>'+esc((S.kids.find(v=>v.id===q.kid)?.name||q.kid)+' · '+q.name+' · '+q.cost+' ⭐')+'</span><span class="row"><button data-a="approve" data-id="'+q.id+'" data-kid="'+q.kid+'">✅</button><button data-a="reject" data-id="'+q.id+'" data-kid="'+q.kid+'">❌</button></span></div>').join(''):'<p class="mut">'+(lang==='de'?'Keine offenen Anfragen.':'暂无待审批申请')+'</p>')+'</div>'):'<p class="mut">'+(lang==='de'?'Admin-Funktionen erst nach Entsperren nutzbar.':'管理员功能需要先解锁。')+'</p>';
+ return '<div class="card"><h3>🔒 Admin</h3>'+(adminPassword?'<div class="pos">✅ '+(lang==='de'?'Entsperrt (nur für diesen Tab)':'已解锁（仅当前页面）')+'</div><button data-a="adminlock">🔒 Logout</button>':'<div class="row"><input type="password" id="admin-pass" autocomplete="off" placeholder="Admin-Passwort" style="flex:1"><button class="p" data-a="adminunlock">🔓</button></div>')+'</div>'+rows+html;
+}
+
+function render(){head();$("#view").innerHTML=({plan:vPlan,wish:vWish,stat:vStat,cal:vCal,pet:vPet,set:vSet})[tab]();if(tab==="pet")mountPet()}
+
+function act(a,d){
+ const k=kidOf();
+ const cloudOnly=new Set(["addwish","delwish","ssave","rs"]);
+ if(cloudOnly.has(a)){toast(lang==="de"?"Diese Funktion wird noch sicher mit der Cloud verbunden.":"这个功能还在接入云端，暂时不能使用");return;}
+ switch(a){
+  case"adminunlock":unlockAdmin();break;
+  case"adminlock":adminPassword='';render();break;
+  case"approve":case"reject":cloudPost(a,{kid:d.kid,requestId:d.id,actionId:crypto.randomUUID()},true);break;
+  case"shopfilter":shopCategory=d.cat;render();break;
+  case"tab":tab=d.t;render();window.scrollTo(0,0);break;
+  case"day":selD=d.d;viewM=ym(d.d);render();break;
+  case"wkn":selD=ymd(addD(monday(new Date(selD+"T00:00:00")),7*+d.n));viewM=ym(selD);render();break;
+  case"quick":{cloudReading(k,d.l);break;}
+  case"delrec":{const e=k.log[+d.i];if(e&&e.id)cloudPost("delete",{entryId:e.id},true);break}
+  case"redeem":{const r=S.rewards.find(x=>x.id===d.id);if(r)cloudPost(r.type==="digital"?"redeem":"request",{kid:k.id,rewardId:r.id,actionId:crypto.randomUUID()});break}
+  case"addwish":{const n=$("#w-n").value.trim(),c=parseInt($("#w-c").value,10);if(!n||!(c>0))break;S.rewards.push({id:uid(),i:$("#w-i").value,n:n.slice(0,30),c});save();break}
+  case"delwish":S.rewards=S.rewards.filter(x=>x.id!==d.id);save();break;
+  case"per":per=d.p;render();break;
+  case"mshift":{const p=viewM.split("-").map(Number),x=new Date(p[0],p[1]-1+ +d.n,1);viewM=x.getFullYear()+"-"+pad(x.getMonth()+1);render();break}
+  case"calday":selD=d.d;tab="plan";render();window.scrollTo(0,0);break;
+  case"award":{const parts=d.key.split("|");const ranks=ranked(S.kids.map(x=>({k:x,v:ptsIn(x,inMonth(parts[0]),true)})));const obj=ranks.find(x=>x.k.id===parts[2]);if(obj&&obj.v>0)cloudPost("award",{kid:parts[2],month:parts[0],rank:obj.r,prize:S.prizes.pts[obj.r-1]||"",awarded:!S.award[d.key]},true);break;}
+  case"esave":{const raw=$("#escore").value.trim();if(!/^\d+$/.test(raw)||Number(raw)>100){toast(t("bad"));break}cloudPost("exam",{kid:k.id,score:Number(raw),actionId:crypto.randomUUID()},true);break;}
+  case"pet":cloudPost("pet",{kid:k.id,petAction:d.w,actionId:crypto.randomUUID()});break;
+  case"ptype":cloudPost("petconfig",{kid:k.id,petType:d.ty,actionId:crypto.randomUUID()});break;
+  case"ssave":{const n=$("#sname").value.trim();if(n)k.name=n.slice(0,20);k.g=parseInt($("#sgrade").value,10)===3?3:4;const g=parseInt($("#sgoal").value,10);if(g>0)S.goal=g;save();toast(t("saved"));break}
+  case"psave":cloudPost("prizes",{prizes:[0,1,2].map(i=>$("#pp"+i).value.trim().slice(0,80))},true);break;
+  case"copy":{const m=ym(today()),rows=k.log.filter(e=>ym(e.d)===m&&(e.a||e.p<0||e.ex)).map(e=>"• "+e.d.slice(8,10)+"."+e.d.slice(5,7)+". "+(e.a?pad(e.a)+" "+lvS(e.lv)+(e.acc!=null?" · "+e.acc+" %":"")+" (+"+e.p+")":(e.t||t("red"))+" ("+e.p+")"));
+   const txt=k.name+" ("+lvS(String(k.g))+") – "+m+"\n"+t("month")+": "+ptsIn(k,inMonth(m))+" · "+t("pts")+": "+total(k)+"\n"+(rows.length?rows.join("\n"):t("none"));
+   const ta=$("#ctxt");ta.value=txt;ta.style.display="block";try{navigator.clipboard.writeText(txt).then(()=>$("#cmsg").textContent=t("copied"),()=>{ta.select();$("#cmsg").textContent=t("manual")})}catch(e){ta.select();$("#cmsg").textContent=t("manual")}break}
+  case"mk":{const j=JSON.stringify(S);$("#bk").value=j;try{navigator.clipboard.writeText(j)}catch(e){}break}
+  case"rs":try{const o=JSON.parse($("#bk").value);if(o&&o.kids){S=Object.assign(def(),o);save();toast(t("saved"))}}catch(e){}break;
+ }
+}
+document.addEventListener("click",e=>{
+ const btn=e.target.closest('button[data-a="redeem"]');
+ if(!btn||btn.disabled)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const reward=S.rewards.find(r=>String(r.id)===String(btn.dataset.id));
+ if(!reward){alert(lang==='de'?'Geschenk nicht gefunden. Bitte aktualisieren.':'未找到商品，请刷新');return;}
+ const kid=kidOf();
+ if(!cloudReady){alert(lang==='de'?'Cloud ist nicht verbunden.':'云端未连接');return;}
+ cloudPost(reward.type==='digital'?'redeem':'request',{
+  kid:kid.id,rewardId:reward.id,actionId:crypto.randomUUID()
+ });
+},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled)act(b.dataset.a,b.dataset)});
+document.addEventListener("change",e=>{
+ const i=e.target.id;
+ if(i==="kidsel"){sel=e.target.value;render()}
+ else if(i==="lang"){lang=e.target.value;try{localStorage.setItem("lang",lang)}catch(x){}render()}
+ else if(i==="art"){S.cur=parseInt(e.target.value,10);save()}
+ else if(i==="petn"){cloudPost("petconfig",{kid:kidOf().id,petName:e.target.value.trim(),actionId:crypto.randomUUID()})}
+});
+
+const CLOUD_API='https://mjvsndlexjrtywaqnypm.supabase.co/functions/v1/fino-app';
+let cloudReady=false,cloudBusy=false;
+function cloudNotice(msg,status=''){const e=document.getElementById('cloud-status');if(e){e.textContent=msg;e.className='cloud-status '+status}}
+function fromCloud(x){
+ if(x.kind==='reading')return {id:x.id,d:x.entry_date,a:x.article,lv:x.level,acc:x.accuracy,p:x.points};
+ return {id:x.id,d:x.entry_date,p:x.points,ex:x.kind==='exam'?ym(x.entry_date):undefined,acc:x.accuracy,t:x.note||(x.kind==='dictation'?'✍️ Diktat':x.kind)};
+}
+let adminPassword='';
+async function cloudPost(action,params={},requiresAdmin=false){
+ if(!cloudReady){toast(lang==='de'?'Cloud ist nicht verbunden':'云端未连接');return}
+ if(cloudBusy){toast(lang==='de'?'Bitte kurz warten':'正在处理');return}
+ if(requiresAdmin&&!adminPassword){alert(lang==='de'?'Admin-Passwort zuerst unter Mehr eingeben.':'请先到 Mehr 输入管理员密码');return}
+ cloudBusy=true;
+ try{
+  const res=await fetch(CLOUD_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...params,...(requiresAdmin?{password:adminPassword}:{})})});
+  const x=await res.json();if(!res.ok||!x.ok)throw Error(x.error||'HTTP '+res.status);
+  toast(lang==='de'?'In Cloud gespeichert ✓':'已保存到云端 ✓');
+ }catch(err){alert((lang==='de'?'Nicht gespeichert: ':'保存失败：')+err.message)}
+ finally{cloudBusy=false;await cloudLoad()}
+}
+async function unlockAdmin(){
+ const input=document.getElementById('admin-pass');if(!input)return;
+ const value=input.value;
+ try{const r=await fetch(CLOUD_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'verifyAdmin',password:value})});
+  const x=await r.json();if(!r.ok||!x.ok)throw Error(x.error||'Invalid password');adminPassword=value;toast('🔓 Admin');render()}
+ catch(e){adminPassword='';alert(e.message)}
+}
+async function cloudLoad(){
+ if(cloudBusy)return;
+ try{
+  const r=await fetch(CLOUD_API,{cache:'no-store'});const x=await r.json();
+  if(!r.ok||!x.ok||!Array.isArray(x.kids)||!Array.isArray(x.entries))throw Error(x.error||'API error '+r.status);
+  for(const k of S.kids){const remote=x.kids.find(v=>v.id===k.id);if(remote){k.name=remote.name;k.g=remote.grade;}k.log=x.entries.filter(e=>e.kid_id===k.id).map(fromCloud);}
+  S.rewards=(x.rewards||[]).map(r=>({id:r.id,n:r.name,i:r.emoji,c:r.cost,type:r.kind==='virtual'?'digital':'physical'}));
+  S.owned={};for(const o of (x.owned||[])){(S.owned[o.kid_id]??=[]).push(o.reward_id)}
+  S.pending=(x.requests||[]).map(q=>({id:q.id,kid:q.kid_id,rewardId:q.reward_id,name:q.reward_name,icon:'🎁',cost:q.cost,status:q.status}));
+  S.pets={};for(const p of (x.pets||[])){S.pets[p.kid_id]={type:p.pet_type,name:p.pet_name,sat:p.sat,cln:p.cln,mood:p.mood,xp:p.xp,t:new Date(p.updated_at).getTime()}}
+  if(x.settings){S.goal=x.settings.month_goal;S.prizes.pts=x.settings.monthly_prizes||S.prizes.pts}
+  S.award={};for(const a of(x.awards||[])){if(a.awarded)S.award[a.month_key+'|pts|'+a.kid_id]=1}
+  S.exams={};for(const e of (x.entries||[])){if(e.kind==='exam'){(S.exams[ym(e.entry_date)]??={})[e.kid_id]=e.accuracy}}
+  cloudReady=true;render();cloudNotice((lang==='de'?'✅ Cloud verbunden · Punkte synchronisiert um ':'✅ 已连接云端 · 积分已同步 ')+new Date().toLocaleTimeString(),'ok');
+ }catch(err){cloudReady=false;cloudNotice((lang==='de'?'❌ Cloud nicht erreichbar: ':'❌ 云端连接失败：')+err.message,'bad');}
+}
+async function cloudReading(k,l){
+ if(!cloudReady){toast(lang==='de'?'Cloud ist nicht verbunden':'云端尚未连接');return}
+ const input=document.getElementById('acc-'+l),raw=input?.value?.trim()||'';
+ if(raw===''||!/^\d+$/.test(raw)){toast(lang==='de'?'Bitte zuerst die richtige Prozentzahl eingeben':'请先填写正确率百分比');return}
+ const accuracy=Number(raw);
+ if(accuracy<0||accuracy>100){toast(t('bad'));return}
+ if(!can(k,S.cur,l))return;
+ cloudBusy=true;
+ try{
+  const r=await fetch(CLOUD_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reading',kid:k.id,article:S.cur,level:l,accuracy,actionId:crypto.randomUUID()})});
+  const x=await r.json();if(!r.ok)throw Error(x.error||'HTTP '+r.status);
+  toast(k.name+' +'+x.points+' ⭐');
+ }catch(err){alert((lang==='de'?'Nicht gespeichert: ':'保存失败：')+err.message)}
+ finally{cloudBusy=false;await cloudLoad()}
+}
+
+render();cloudLoad();setInterval(()=>{if(!document.hidden)cloudLoad()},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)cloudLoad()});
+</script>
+</body>
+</html>

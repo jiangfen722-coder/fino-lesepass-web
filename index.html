@@ -79,7 +79,7 @@ nav button:focus-visible{outline:3px solid #e8a355;outline-offset:2px}
 <section class="hero"><div><div class="eyebrow">UNSER LESECLUB</div><h2 id="heroname"></h2><p class="mut" id="admin"></p></div><div class="heropts"><div class="big" id="herop">0</div><div class="mut" id="avail"></div></div></section>
 <div id="cloud-status" role="status" class="cloud-status">☁️ Cloud verbinden / 正在连接云端……</div>
  <div class="cloud-preview-note">🧪 <b>独立测试 / Cloud-Test:</b> 阅读打卡、兑换、实物申请和 Fino 宠物都连接云端；仍属测试，尚未完成安全审查，请勿分享给孩子。 / <b>Cloudtest: Lesen, Belohnungen, Geschenkanfragen und Fino. Noch nicht für Kinder freigeben.</b></div>
- <div style="font-size:12px;color:var(--mut);text-align:right;padding:0 4px 5px" id="fino-build">TEST · GitHub Pages + Supabase · 26.11.2026</div>
+ <div style="font-size:12px;color:var(--mut);text-align:right;padding:0 4px 5px" id="fino-build">TEST · 同分并列 / Gleichstand · 26.11.2026</div>
 <div id="view"></div>
 </main>
 <div id="toast"></div>
@@ -162,7 +162,7 @@ const kidOf=()=>S.kids.find(k=>k.id===sel)||S.kids[0];
 const done=(k,a)=>new Set(k.log.filter(e=>e.a===a).map(e=>e.lv));
 function levels(k){return k.g===3?["3","B","4"]:["4","B"]}
 function can(k,a,l){const d=done(k,a);if(d.has(l))return false;if(k.g===3&&(l==="B"||l==="4"))return !d.has("B")&&!d.has("4");return true}
-function ranked(list){list.sort((a,b)=>b.v-a.v||a.k.id.localeCompare(b.k.id));list.forEach((x,i)=>x.r=i+1);return list}
+function ranked(list){list.sort((a,b)=>b.v-a.v||a.k.id.localeCompare(b.k.id));list.forEach((x,i)=>x.r=(i>0&&x.v===list[i-1].v)?list[i-1].r:i+1);return list}
 function toast(m){const e=$("#toast");e.textContent=m;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1500)}
 const medal=r=>["🥇","🥈","🥉"][r-1]||r+".";
 const cl=v=>Math.max(0,Math.min(100,Math.round(v)));
